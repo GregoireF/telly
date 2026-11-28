@@ -86,10 +86,15 @@ public sealed class Prefs
     {
         try
         {
+            if (on)
+            {
+                // A fresh profile may not have the Run key yet.
+                using var created = Registry.CurrentUser.CreateSubKey(RunKey, writable: true);
+                created.SetValue(RunValueName, $"\"{Environment.ProcessPath}\"");
+                return;
+            }
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
-            if (key is null) return;
-            if (on) key.SetValue(RunValueName, $"\"{Environment.ProcessPath}\"");
-            else key.DeleteValue(RunValueName, throwOnMissingValue: false);
+            key?.DeleteValue(RunValueName, throwOnMissingValue: false);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException) { } // a locked-down account
     }
