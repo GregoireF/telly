@@ -1,0 +1,3 @@
+collines.jpg: Photo Andrew Ridley / Unsplash (Unsplash License)
+foret.jpg: Photo Christian Joudrey / Unsplash (Unsplash License)
+montagnes.jpg: Unsplash photo from the design canvas (photographer to confirm before release)

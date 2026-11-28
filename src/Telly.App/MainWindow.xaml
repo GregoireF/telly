@@ -1,0 +1,27 @@
+<Window x:Class="Telly.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Telly" Background="{StaticResource Bg}"
+        WindowStyle="None" WindowState="Maximized" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Width="1280" Height="720" FontFamily="{StaticResource Body}">
+    <!-- StageHost is full screen while watching, and shrinks into the Accueil's "Aperçu du direct" window. -->
+    <Grid x:Name="StageHost">
+        <!-- The playback engine's own view (IPlayer.View): LibVLC or, on trial, libmpv -->
+        <Border x:Name="Video" Background="Black"/>
+        <wv2:WebView2 x:Name="Web" Visibility="Collapsed" DefaultBackgroundColor="Black"/>
+        <!-- Radio screen (shown instead of the VLC view: radio has no video) -->
+        <Grid x:Name="RadioPanel" Background="{StaticResource Bg}" Visibility="Collapsed">
+            <Viewbox Margin="24">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="RADIO" Foreground="{StaticResource Accent}" FontSize="28"
+                               FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="RadioName" Foreground="{StaticResource Fg}" FontSize="96" FontFamily="{StaticResource Display}"
+                               FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="RadioMeta" Foreground="{StaticResource Muted}" FontSize="32"
+                               HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Viewbox>
+        </Grid>
+    </Grid>
+</Window>

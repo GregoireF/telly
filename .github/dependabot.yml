@@ -1,0 +1,39 @@
+# cooldown: a new release waits 7 days before Dependabot proposes it, so a hijacked release is usually
+# caught and yanked before it reaches us (zizmor: dependabot-cooldown). Security updates ignore the
+# cooldown. Minor and patch bumps are grouped per ecosystem; a major bump keeps its own pull request.
+# Titles follow the ship-it conventions; packages.lock.json files are updated with the bump.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      nuget:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "📦️ build"
+      include: scope
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "📦️ build"
+      include: scope
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "👷 ci"
+      include: scope

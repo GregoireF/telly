@@ -1,0 +1,33 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,xaml}]
+indent_size = 4
+
+[*.{json,yml,yaml,props,csproj}]
+indent_size = 2
+
+[*.cs]
+# Style (checked at build time through EnforceCodeStyleInBuild)
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_prefer_braces = when_multiline:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+dotnet_sort_system_directives_first = true
+
+# Telly is a French-only TV app: the process culture is set to fr-FR at start-up (Program.Main), and every
+# formatted string is shown to a French viewer. Passing a culture to each interpolation would only add noise.
+dotnet_diagnostic.CA1305.severity = suggestion
+# Returning the concrete WPF element type is a micro-optimisation with no effect in UI construction code.
+dotnet_diagnostic.CA1859.severity = suggestion
+
+# Telly's compact style: short guard clauses and setters stay on one line (dotnet format keeps them).
+[*.cs]
+csharp_preserve_single_line_statements = true
+csharp_preserve_single_line_blocks = true

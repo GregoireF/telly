@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Telly</AssemblyName>
+    <RootNamespace>Telly</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- Velopack needs its hook to run first: our own Main in Program.cs -->
+    <StartupObject>Telly.Program</StartupObject>
+    <ApplicationIcon>Telly.ico</ApplicationIcon>
+    <Product>Telly</Product>
+    <Company>Telly</Company>
+    <Description>La télé en direct, simple et fiable</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibVLCSharp.WPF" Version="3.9.1" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Telly.Core\Telly.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="channels.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The LGPL libmpv for France TV and Dailymotion (build/get-libmpv.ps1; without it, LibVLC plays everything) -->
+    <None Include="..\..\lib\libmpv\libmpv-2.dll" Link="libmpv-2.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\lib\libmpv\libmpv-2.dll')" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="TvMode.js" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Images\*.jpg" />
+    <Resource Include="Images\icon-512.png" />
+    <Resource Include="Telly.ico" />
+    <InternalsVisibleTo Include="Telly.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared build rules for every project (app + tests), .NET 2026 practice:
+       latest C#, nullable everywhere, the "recommended" analyzer set, code style checked at build time,
+       and warnings treated as errors so quality issues cannot pile up. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- packages.lock.json: CI restores exactly what was tested (restore in locked mode) -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

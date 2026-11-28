@@ -1,0 +1,763 @@
+<Window x:Class="Telly.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Telly overlay" WindowStyle="None" AllowsTransparency="True"
+        Background="#01000000" AllowDrop="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        ShowActivated="False" Focusable="False"
+        FontFamily="{StaticResource Body}" Foreground="{StaticResource Fg}"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale">
+    <!-- Separate transparent window: WPF cannot draw over the native VLC / WebView2 surfaces (airspace).
+         Everything is laid out on a 1280×720 grid, then scaled to the screen. -->
+    <Viewbox Stretch="Uniform">
+        <Grid x:Name="Stage" Width="1280" Height="720" ClipToBounds="True">
+
+            <!-- ============ A · Accueil ============ -->
+            <Grid x:Name="Home" Visibility="Collapsed">
+                <!-- Background layers, with a rounded hole where the live video shows through -->
+                <Grid x:Name="HomeBg">
+                    <Grid.Clip>
+                        <CombinedGeometry GeometryCombineMode="Exclude">
+                            <CombinedGeometry.Geometry1><RectangleGeometry Rect="0,0,1280,720"/></CombinedGeometry.Geometry1>
+                            <CombinedGeometry.Geometry2><RectangleGeometry x:Name="HoleGeo" Rect="744,127,480,270" RadiusX="22" RadiusY="22"/></CombinedGeometry.Geometry2>
+                        </CombinedGeometry>
+                    </Grid.Clip>
+                    <Rectangle Fill="{StaticResource Bg}"/>
+                    <Image x:Name="Backdrop" Stretch="UniformToFill" Margin="-60" RenderTransformOrigin="0.5,0.5">
+                        <Image.RenderTransform><ScaleTransform ScaleX="1.05" ScaleY="1.05"/></Image.RenderTransform>
+                        <Image.Effect><BlurEffect Radius="48" KernelType="Gaussian" RenderingBias="Performance"/></Image.Effect>
+                    </Image>
+                    <Rectangle Fill="#4D08090B"/> <!-- brightness(0.7) -->
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#EB08090B" Offset="0"/>
+                                <GradientStop Color="#B308090B" Offset="0.45"/>
+                                <GradientStop Color="#7308090B" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle Height="360" VerticalAlignment="Bottom">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                <GradientStop Color="#FF08090B" Offset="0.35"/>
+                                <GradientStop Color="#0008090B" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <!-- Ambient light from the focused channel's colour -->
+                    <Ellipse Width="1460" Height="1460" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="280,-700,0,0" Opacity="0.35" IsHitTestVisible="False">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop x:Name="TintCenter" Color="#FF1D4ED8" Offset="0"/>
+                                <GradientStop x:Name="TintMid" Color="#991D4ED8" Offset="0.38"/>
+                                <GradientStop x:Name="TintEdge" Color="#001D4ED8" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <!-- Shadow and 1px ring of the live preview window (outside the hole) -->
+                    <Border x:Name="PreviewShadow" Width="480" Height="270" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="744,127,0,0"
+                            CornerRadius="22" Background="#15171C">
+                        <Border.Effect><DropShadowEffect BlurRadius="80" ShadowDepth="30" Direction="270" Opacity="0.6" Color="Black"/></Border.Effect>
+                    </Border>
+                </Grid>
+                <Border x:Name="PreviewOutline" Width="482" Height="272" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="743,126,0,0"
+                        CornerRadius="23" BorderBrush="#1AFFFFFF" BorderThickness="1" IsHitTestVisible="False"/>
+                <Border x:Name="PreviewSlot" Width="480" Height="270" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="744,127,0,0" IsHitTestVisible="False" CornerRadius="22" ClipToBounds="True">
+                    <!-- Scaled down (contents included) when the Accueil scrolls below its first row -->
+                    <Border.LayoutTransform><ScaleTransform x:Name="PreviewScale" ScaleX="1" ScaleY="1"/></Border.LayoutTransform>
+                    <Grid>
+                    <!-- While the channel loads (or cannot play here): its logo on its colour, never a black box -->
+                    <Border x:Name="PreviewCover" CornerRadius="22" Background="#15171C">
+                        <Grid>
+                            <Rectangle x:Name="PreviewTint" RadiusX="22" RadiusY="22" Opacity="0.45" Fill="#1D4ED8"/>
+                            <Border Width="220" Height="120" CornerRadius="16" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid x:Name="PreviewLogo"/>
+                            </Border>
+                            <StackPanel x:Name="PreviewLoading" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,14">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource Accent}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PreviewState" Text="Chargement du direct…" FontSize="14" Foreground="{StaticResource Soft}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="PreviewLabel" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,12" Height="28" Padding="10,0" CornerRadius="7" Background="#8C000000">
+                        <TextBlock Text="Aperçu du direct" FontSize="14" VerticalAlignment="Center"/>
+                    </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Top bar -->
+                <Grid Margin="56,26,48,0" VerticalAlignment="Top" Height="56">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="telly" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" Margin="0,0,30,4" VerticalAlignment="Center"/>
+                        <StackPanel x:Name="HomePills" Orientation="Horizontal" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Margin="0,0,18,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="HomeClock" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" HorizontalAlignment="Right" LineHeight="30" LineStackingStrategy="BlockLineHeight"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <!-- Weather of the chosen town (Open-Meteo), hidden until known -->
+                                <Path x:Name="WeatherIcon" Width="16" Height="16" Margin="0,0,6,0" Stretch="Uniform" Stroke="{StaticResource Accent}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <TextBlock x:Name="WeatherText" FontSize="15" Foreground="{StaticResource Soft}" Visibility="Collapsed"/>
+                                <TextBlock x:Name="HomeDate" FontSize="15" Foreground="{StaticResource Soft}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button x:Name="SettingsButton" Style="{x:Null}" Width="46" Height="46" Margin="0,0,12,0" Cursor="Hand" Focusable="False" ToolTip="Réglages (touche R)">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="23" Background="#1AFFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1">
+                                        <Path Width="22" Height="22" Stretch="Uniform" Stroke="{StaticResource Fg}" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              Data="M12,9 A3,3 0 1 0 12.01,9 Z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button x:Name="HelpButton" Style="{x:Null}" Height="46" Cursor="Hand" Focusable="False" ToolTip="Aide à distance (F1)">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="23" Background="#1AFFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="18,0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Width="18" Height="18" Margin="0,0,8,0" Stretch="Uniform" Stroke="{StaticResource Fg}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  Data="M12,3 A9,9 0 1 1 11.99,3 Z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14 M12,17 L12,18"/>
+                                            <TextBlock Text="Aide" FontSize="17" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Hero: focused channel -->
+                <StackPanel x:Name="HeroFull" Margin="56,108,0,0" Width="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <StackPanel VerticalAlignment="Center" Margin="0,4,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Height="32" Padding="14,0" CornerRadius="8" Background="{StaticResource Live}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" Fill="White" Margin="0,0,8,0"/>
+                                    <TextBlock Text="EN DIRECT" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="HeroCat" FontSize="19" Foreground="{StaticResource Soft}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <TextBlock x:Name="HeroNum" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="96" Foreground="{StaticResource Accent}" Margin="0,0,22,0" VerticalAlignment="Bottom" LineHeight="96" LineStackingStrategy="BlockLineHeight"/>
+                            <TextBlock x:Name="HeroName" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="64" MaxWidth="480" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                        </StackPanel>
+                        <!-- Programme on now (TV guide), its progress, and what comes next -->
+                        <StackPanel x:Name="HeroGuide" Margin="0,16,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="HeroProgramme" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Fg}" MaxWidth="620" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock x:Name="HeroTimes" FontSize="17" Foreground="{StaticResource Soft}" VerticalAlignment="Center"/>
+                                <Grid Width="180" Height="5" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <Border CornerRadius="3" Background="#33FFFFFF"/>
+                                    <Border x:Name="HeroProgress" CornerRadius="3" Background="{StaticResource Accent}" HorizontalAlignment="Left" Width="0"/>
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock x:Name="HeroNext" FontSize="17" Foreground="{StaticResource Muted}" Margin="0,6,0,0" MaxWidth="620" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <Button x:Name="WatchButton" Style="{x:Null}" Height="60" Cursor="Hand" Focusable="False" Margin="0,0,12,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="14" Background="{StaticResource Fg}" Padding="30,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Width="22" Height="22" Stretch="Uniform" Fill="{StaticResource Ink}" Data="M7 4.5v15l13-7.5z" Margin="0,0,12,0"/>
+                                                <TextBlock Text="Regarder" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button x:Name="GuideButton" Style="{x:Null}" Height="60" Cursor="Hand" Focusable="False" Margin="0,0,12,0" ToolTip="Guide des chaînes (touche G)">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="14" Background="#24FFFFFF" Padding="24,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Width="20" Height="20" Stretch="Uniform" Stroke="{StaticResource Fg}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Data="M4 6h16 M4 12h16 M4 18h10" Margin="0,0,10,0"/>
+                                                <TextBlock Text="Guide" FontSize="22" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <!-- Favourite: a round icon button (Google TV style) + a quiet caption, instead of a framed pill -->
+                            <Button x:Name="FavButton" Style="{x:Null}" Width="60" Height="60" Cursor="Hand" Focusable="False" Background="#24FFFFFF">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="30" Background="{TemplateBinding Background}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Path x:Name="FavStar" Width="26" Height="26" Stretch="Uniform" StrokeThickness="2" StrokeLineJoin="Round"
+                                      Data="M12 17.3 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9L12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5z"/>
+                            </Button>
+                            <TextBlock x:Name="FavLabel" FontSize="18" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Compact header, shown once the viewer scrolls below the first row (Google TV style) -->
+                <StackPanel x:Name="HeroCompact" Margin="56,100,0,0" Width="900" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Height="26" Padding="10,0" CornerRadius="7" Background="{StaticResource Live}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="7" Height="7" Fill="White" Margin="0,0,6,0"/>
+                                <TextBlock Text="EN DIRECT" FontSize="13" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="CNum" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="44" Foreground="{StaticResource Accent}" Margin="16,0,14,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="CName" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="40" MaxWidth="640" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="CProgramme" FontSize="19" Foreground="{StaticResource Soft}" Margin="0,4,0,0" MaxWidth="880" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+                </StackPanel>
+
+                <!-- Every category as a row: ▲ ▼ (or the mouse wheel) scroll between rows, ◀ ▶ move inside one -->
+                <Canvas x:Name="RowsClip" Margin="0,440,0,0" ClipToBounds="True">
+                    <StackPanel x:Name="Rows" Canvas.Left="40" Width="1240">
+                        <StackPanel.RenderTransform><TranslateTransform x:Name="RowsShift"/></StackPanel.RenderTransform>
+                    </StackPanel>
+                </Canvas>
+            </Grid>
+
+            <!-- ============ Bandeau: the strip over the picture (pills, key hints, tiles) ============ -->
+            <Grid x:Name="Bandeau" Visibility="Collapsed">
+                <!-- The frosted blur itself comes from GlassWindow behind this border; here only a light tint and the top hairline. -->
+                <Border x:Name="BStrip" VerticalAlignment="Bottom" Height="290" Background="#2E08090C" BorderBrush="#1FFFFFFF" BorderThickness="0,1,0,0" Padding="40,22,40,26">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" Height="40">
+                            <!-- Category pills, or the number being typed -->
+                            <StackPanel x:Name="BPills" Orientation="Horizontal"/>
+                            <StackPanel x:Name="BEntry" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
+                                <TextBlock x:Name="BEntryDigits" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="34" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="BEntryTitle" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="26" Margin="18,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="BEntryHint" FontSize="18" Foreground="#A9A9B1" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                                <Grid Width="160" Height="5" Margin="18,0,0,0" VerticalAlignment="Center">
+                                    <Border CornerRadius="3" Background="#24FFFFFF"/>
+                                    <Border x:Name="BTimer" CornerRadius="3" Background="{StaticResource Accent}" HorizontalAlignment="Left" Width="0"/>
+                                </Grid>
+                            </StackPanel>
+                            <!-- Key hints, or the mute note -->
+                            <StackPanel x:Name="BHints" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" TextElement.FontSize="17" TextElement.Foreground="#A9A9B1">
+                                <TextBlock><Run Text="◀ ▶" FontWeight="Bold" Foreground="{StaticResource Fg}"/> chaînes</TextBlock>
+                                <TextBlock Margin="22,0,0,0"><Run Text="▲ ▼" FontWeight="Bold" Foreground="{StaticResource Fg}"/> catégories</TextBlock>
+                                <TextBlock Margin="22,0,0,0"><Run Text="F1" FontWeight="Bold" Foreground="{StaticResource Fg}"/> aide</TextBlock>
+                            </StackPanel>
+                            <StackPanel x:Name="BMute" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Ellipse Width="12" Height="12" Fill="{StaticResource Accent}" Margin="0,0,10,0"/>
+                                <TextBlock Text="Son coupé · appuyez sur M pour le remettre" FontSize="18" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+                        <Canvas ClipToBounds="False" Margin="4,18,0,0">
+                            <StackPanel x:Name="BTiles" Orientation="Horizontal" Height="190"/>
+                        </Canvas>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ============ Radio v2: station list on the left, now playing on the right ============ -->
+            <Grid x:Name="RadioScreen" Visibility="Collapsed" Background="#0A0B0E">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="540"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <!-- Right: ambient light from the station colour -->
+                <Canvas Grid.Column="1" ClipToBounds="True">
+                    <Ellipse Width="1200" Height="1200" Canvas.Left="-250" Canvas.Top="-500" Opacity="0.55">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop x:Name="RTint1" Color="#FFCA8A04" Offset="0"/>
+                                <GradientStop x:Name="RTint2" Color="#00CA8A04" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                </Canvas>
+                <!-- Left: list -->
+                <StackPanel Margin="40,32,24,24">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="telly" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="28"/>
+                        <TextBlock Text="Radio" FontSize="18" Foreground="#8E8E96" Margin="14,0,0,3" VerticalAlignment="Bottom"/>
+                    </StackPanel>
+                    <StackPanel x:Name="RFilters" Orientation="Horizontal" Margin="0,16,0,0"/>
+                    <Canvas Height="560" Margin="0,16,0,0" ClipToBounds="True">
+                        <StackPanel x:Name="RRows" Width="476">
+                            <StackPanel.RenderTransform><TranslateTransform x:Name="RRowsShift"/></StackPanel.RenderTransform>
+                        </StackPanel>
+                    </Canvas>
+                </StackPanel>
+                <!-- Right: now playing -->
+                <Grid Grid.Column="1">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,28,40,0">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock x:Name="RClock" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="RDate" FontSize="15" Foreground="{StaticResource Soft}" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                        <Button x:Name="RAide" Style="{x:Null}" Height="44" Cursor="Hand" Focusable="False" VerticalAlignment="Center">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="22" Background="#14FFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="18,0">
+                                        <TextBlock Text="Aide · F1" FontSize="17" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Margin="24,120,40,0" VerticalAlignment="Top" HorizontalAlignment="Left">
+                        <Border Width="340" Height="190" CornerRadius="26" Background="White" HorizontalAlignment="Left">
+                            <Border.Effect><DropShadowEffect BlurRadius="80" ShadowDepth="30" Direction="270" Opacity="0.55"/></Border.Effect>
+                            <Grid x:Name="RLogo"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+                            <StackPanel x:Name="REq" Orientation="Horizontal" Height="36" VerticalAlignment="Bottom">
+                                <Rectangle Width="7" Height="36" RadiusX="3.5" RadiusY="3.5" Fill="{StaticResource Accent}" Margin="0,0,5,0" RenderTransformOrigin="0.5,1"><Rectangle.RenderTransform><ScaleTransform x:Name="Eq1" ScaleY="0.4"/></Rectangle.RenderTransform></Rectangle>
+                                <Rectangle Width="7" Height="36" RadiusX="3.5" RadiusY="3.5" Fill="{StaticResource Accent}" Margin="0,0,5,0" RenderTransformOrigin="0.5,1"><Rectangle.RenderTransform><ScaleTransform x:Name="Eq2" ScaleY="0.7"/></Rectangle.RenderTransform></Rectangle>
+                                <Rectangle Width="7" Height="36" RadiusX="3.5" RadiusY="3.5" Fill="{StaticResource Accent}" Margin="0,0,5,0" RenderTransformOrigin="0.5,1"><Rectangle.RenderTransform><ScaleTransform x:Name="Eq3" ScaleY="0.3"/></Rectangle.RenderTransform></Rectangle>
+                                <Rectangle Width="7" Height="36" RadiusX="3.5" RadiusY="3.5" Fill="{StaticResource Accent}" RenderTransformOrigin="0.5,1"><Rectangle.RenderTransform><ScaleTransform x:Name="Eq4" ScaleY="0.6"/></Rectangle.RenderTransform></Rectangle>
+                            </StackPanel>
+                            <TextBlock x:Name="RListening" FontSize="18" Foreground="{StaticResource Soft}" Margin="16,0,0,4" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="RStation" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="56" Margin="0,22,0,0" MaxWidth="660" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="RNowPlaying" FontSize="22" Foreground="{StaticResource Soft}" Margin="0,22,0,0" MaxWidth="660" TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+                            <Button x:Name="RPause" Style="{x:Null}" Height="58" Margin="0,0,12,0" Cursor="Hand" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="14" Background="{StaticResource Fg}" Padding="28,0">
+                                            <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="21" TextElement.FontWeight="Bold" TextElement.Foreground="{StaticResource Ink}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <!-- Always the best stream, so no quality button: this one leads back to the TV, also with the mouse -->
+                            <Button x:Name="RTv" Style="{x:Null}" Height="58" Cursor="Hand" Focusable="False" Content="Retour à la télé" ToolTip="Échap">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="14" Background="#14FFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="24,0">
+                                            <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="21" TextElement.Foreground="{StaticResource Fg}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Margin="24,0,0,24" VerticalAlignment="Bottom" FontSize="17" Foreground="#A9A9B1">
+                        <Run Text="▲ ▼" FontWeight="Bold" Foreground="{StaticResource Fg}"/> stations    <Run Text="◀ ▶" FontWeight="Bold" Foreground="{StaticResource Fg}"/> familles    <Run Text="Espace" FontWeight="Bold" Foreground="{StaticResource Fg}"/> pause    <Run Text="Échap" FontWeight="Bold" Foreground="{StaticResource Fg}"/> retour à la télé
+                    </TextBlock>
+                </Grid>
+            </Grid>
+
+            <!-- ============ C · Guide des chaînes (key G / "Guide" button) ============ -->
+            <Grid x:Name="GuideScreen" Visibility="Collapsed">
+                <Grid x:Name="GuideBg">
+                    <Grid.Clip>
+                        <CombinedGeometry GeometryCombineMode="Exclude">
+                            <CombinedGeometry.Geometry1><RectangleGeometry Rect="0,0,1280,720"/></CombinedGeometry.Geometry1>
+                            <CombinedGeometry.Geometry2><RectangleGeometry Rect="584,80,656,340" RadiusX="22" RadiusY="22"/></CombinedGeometry.Geometry2>
+                        </CombinedGeometry>
+                    </Grid.Clip>
+                    <Rectangle Fill="#0A0B0E"/>
+                    <Image x:Name="GuideBackdrop" Stretch="UniformToFill" Margin="-60">
+                        <Image.Effect><BlurEffect Radius="56"/></Image.Effect>
+                    </Image>
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#F00A0B0E" Offset="0"/>
+                                <GradientStop Color="#DB0A0B0E" Offset="0.42"/>
+                                <GradientStop Color="#8C0A0B0E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Border Width="656" Height="340" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="584,80,0,0" CornerRadius="22" Background="#15171C">
+                        <Border.Effect><DropShadowEffect BlurRadius="70" ShadowDepth="30" Direction="270" Opacity="0.55"/></Border.Effect>
+                    </Border>
+                </Grid>
+                <!-- Left: category pills + channel rows -->
+                <StackPanel Width="560" HorizontalAlignment="Left" Margin="40,32,0,24">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="telly" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="28"/>
+                        <TextBlock Text="Guide des chaînes" FontSize="18" Foreground="#8E8E96" Margin="14,0,0,3" VerticalAlignment="Bottom"/>
+                    </StackPanel>
+                    <StackPanel x:Name="GPills" Orientation="Horizontal" Margin="0,18,0,0"/>
+                    <Canvas Height="560" Margin="0,18,0,0" ClipToBounds="True">
+                        <StackPanel x:Name="GRows" Width="496">
+                            <StackPanel.RenderTransform><TranslateTransform x:Name="GRowsShift"/></StackPanel.RenderTransform>
+                        </StackPanel>
+                    </Canvas>
+                </StackPanel>
+                <!-- Right: clock, live preview (hole), details -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,26,40,0">
+                    <TextBlock x:Name="GMeta" FontSize="17" Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="GClock" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="28"/>
+                </StackPanel>
+                <Border Width="658" Height="342" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="583,79,0,0" CornerRadius="23" BorderBrush="#14FFFFFF" BorderThickness="1" IsHitTestVisible="False"/>
+                <Border x:Name="GuideSlot" Width="656" Height="340" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="584,80,0,0" IsHitTestVisible="False">
+                    <Grid>
+                        <Border x:Name="GuideCover" CornerRadius="22" Background="#15171C">
+                            <Grid>
+                                <Rectangle x:Name="GuideTint" RadiusX="22" RadiusY="22" Opacity="0.45" Fill="#1D4ED8"/>
+                                <Border Width="240" Height="132" CornerRadius="18" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Grid x:Name="GuideLogo"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18,16,0,0" Height="28" Padding="12,0" CornerRadius="7" Background="{StaticResource Live}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="7" Height="7" Fill="White" Margin="0,0,7,0"/>
+                                <TextBlock Text="DIRECT" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+                <StackPanel Margin="584,438,40,0" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="GNum" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="54" Foreground="{StaticResource Accent}" Margin="0,0,16,0"/>
+                        <TextBlock x:Name="GName" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="54" MaxWidth="560" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <TextBlock x:Name="GNowLabel" Text="Maintenant" FontSize="19" Foreground="#8E8E96"/>
+                        <TextBlock x:Name="GNow" Grid.Column="1" FontSize="19" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="GNextLabel" Grid.Row="1" Text="Ensuite" FontSize="19" Foreground="#8E8E96" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="GNext" Grid.Row="1" Grid.Column="1" FontSize="19" Foreground="#C9C9CF" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </StackPanel>
+                <!-- Key hints; while a search is typed, OverlayWindow.Guide.cs swaps them for the search ones -->
+                <TextBlock x:Name="GKeys" Margin="584,0,0,24" VerticalAlignment="Bottom" HorizontalAlignment="Left" FontSize="17" Foreground="#A9A9B1">
+                    <Run Text="▲ ▼" FontWeight="Bold" Foreground="{StaticResource Fg}"/> chaînes    <Run Text="◀ ▶" FontWeight="Bold" Foreground="{StaticResource Fg}"/> catégories    <Run Text="Entrée" FontWeight="Bold" Foreground="{StaticResource Fg}"/> regarder    <Run Text="Lettres" FontWeight="Bold" Foreground="{StaticResource Fg}"/> chercher une émission    <Run Text="Échap" FontWeight="Bold" Foreground="{StaticResource Fg}"/> retour
+                </TextBlock>
+            </Grid>
+
+            <!-- ============ Changement de chaîne: when the picture takes more than 1 s ============ -->
+            <Grid x:Name="Switching" Visibility="Collapsed" Background="{StaticResource Bg}">
+                <Ellipse Width="1500" Height="1100" Opacity="0.5" IsHitTestVisible="False">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop x:Name="SwTint1" Color="#FF1D4ED8" Offset="0"/>
+                            <GradientStop x:Name="SwTint2" Color="#001D4ED8" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <StackPanel Margin="0,190,0,0" VerticalAlignment="Top" HorizontalAlignment="Center">
+                    <Border Width="300" Height="168" CornerRadius="26" Background="White" HorizontalAlignment="Center">
+                        <Border.Effect><DropShadowEffect BlurRadius="80" ShadowDepth="30" Direction="270" Opacity="0.55"/></Border.Effect>
+                        <Grid x:Name="SwLogo"/>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
+                        <TextBlock x:Name="SwNum" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="72" Foreground="{StaticResource Accent}" Margin="0,0,18,0"/>
+                        <TextBlock x:Name="SwName" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="72"/>
+                    </StackPanel>
+                    <Grid Width="260" Height="6" Margin="0,26,0,0" ClipToBounds="True">
+                        <Border CornerRadius="3" Background="#26FFFFFF"/>
+                        <Border Width="104" CornerRadius="3" Background="{StaticResource Accent}" HorizontalAlignment="Left">
+                            <Border.RenderTransform><TranslateTransform x:Name="SwBar"/></Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="Le direct arrive…" FontSize="22" Foreground="{StaticResource Soft}" HorizontalAlignment="Center" Margin="0,26,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,36" TextElement.FontSize="18" TextElement.Foreground="{StaticResource Muted}">
+                    <TextBlock x:Name="SwPrev"/>
+                    <TextBlock x:Name="SwNext" Margin="30,0,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Aide à distance (F1) ============ -->
+            <Grid x:Name="HelpScreen" Visibility="Collapsed" Background="{StaticResource Bg}">
+                <Image Source="pack://application:,,,/Images/montagnes.jpg" Stretch="UniformToFill" Opacity="0.42"/>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#8C08090B" Offset="0"/>
+                            <GradientStop Color="#D908090B" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Grid Margin="56,30,56,0" VerticalAlignment="Top">
+                    <TextBlock Text="telly" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30"/>
+                    <TextBlock Text="La télé continue en arrière-plan" FontSize="18" Foreground="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Margin="56,110,56,0" VerticalAlignment="Top">
+                    <TextBlock Text="Aide à distance" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                    <TextBlock FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="58" Margin="0,10,0,0" LineHeight="61" LineStackingStrategy="BlockLineHeight">Votre proche va prendre la main<LineBreak/>sur votre ordinateur.</TextBlock>
+                    <UniformGrid Columns="3" Margin="0,28,-18,0">
+                        <Border CornerRadius="20" Background="#16181D" Padding="26" Height="262" Margin="0,0,18,0">
+                            <StackPanel>
+                                <Border Width="52" Height="52" CornerRadius="26" Background="{StaticResource Fg}" HorizontalAlignment="Left"><TextBlock Text="1" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Ink}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <TextBlock Text="Appelez votre proche" FontSize="26" FontWeight="Bold" Margin="0,14,0,0"/>
+                                <TextBlock Text="Par téléphone. Il va vous donner un code." FontSize="20" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="28"/>
+                            </StackPanel>
+                        </Border>
+                        <Border CornerRadius="20" Background="#16181D" Padding="26" Height="262" Margin="0,0,18,0">
+                            <StackPanel>
+                                <Border Width="52" Height="52" CornerRadius="26" Background="{StaticResource Fg}" HorizontalAlignment="Left"><TextBlock Text="2" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Ink}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <TextBlock Text="Tapez son code" FontSize="26" FontWeight="Bold" Margin="0,14,0,0"/>
+                                <StackPanel x:Name="CodeBoxes" Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Border Width="40" Height="48" CornerRadius="9" BorderBrush="#3A3D46" BorderThickness="2" Margin="0,0,6,0"/>
+                                    <Border Width="40" Height="48" CornerRadius="9" BorderBrush="#3A3D46" BorderThickness="2" Margin="0,0,6,0"/>
+                                    <Border Width="40" Height="48" CornerRadius="9" BorderBrush="#3A3D46" BorderThickness="2" Margin="0,0,6,0"/>
+                                    <Border Width="40" Height="48" CornerRadius="9" BorderBrush="#3A3D46" BorderThickness="2" Margin="0,0,6,0"/>
+                                    <Border Width="40" Height="48" CornerRadius="9" BorderBrush="#3A3D46" BorderThickness="2" Margin="0,0,6,0"/>
+                                    <Border Width="40" Height="48" CornerRadius="9" BorderBrush="#3A3D46" BorderThickness="2"/>
+                                </StackPanel>
+                                <TextBlock Text="Dans la fenêtre Assistance rapide." FontSize="18" Foreground="{StaticResource Muted}" Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border CornerRadius="20" Background="#16181D" Padding="26" Height="262" Margin="0,0,18,0">
+                            <StackPanel>
+                                <Border Width="52" Height="52" CornerRadius="26" Background="{StaticResource Fg}" HorizontalAlignment="Left"><TextBlock Text="3" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="26" Foreground="{StaticResource Ink}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <TextBlock Text="Acceptez le partage" FontSize="26" FontWeight="Bold" Margin="0,14,0,0"/>
+                                <TextBlock Text="Cliquez sur « Autoriser ». Votre proche voit et règle tout." FontSize="20" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="28"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+                        <Button x:Name="HelpOpen" Style="{x:Null}" Height="68" Margin="0,0,14,0" Cursor="Hand" Focusable="False">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="16" Background="{StaticResource Accent}" Padding="36,0">
+                                        <TextBlock Text="Ouvrir l'Assistance rapide" FontSize="24" FontWeight="Bold" Foreground="#111" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button x:Name="HelpBack" Style="{x:Null}" Height="68" Cursor="Hand" Focusable="False">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="16" Background="#14FFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="30,0">
+                                        <TextBlock Text="Retour à la télé" FontSize="22" Foreground="{StaticResource Fg}" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <TextBlock x:Name="HelpNote" Text="Personne d'autre ne peut se connecter sans ce code." FontSize="18" Foreground="#8E8E96" Margin="26,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Text="Photo : Unsplash" FontSize="13" Foreground="#8CFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,14"/>
+            </Grid>
+
+            <!-- ============ Démarrage: until the last channel starts playing ============ -->
+            <Grid x:Name="Splash" Visibility="Collapsed" Background="{StaticResource Bg}">
+                <Image Source="pack://application:,,,/Images/collines.jpg" Stretch="UniformToFill"/>
+                <Rectangle Fill="#8008090B"/>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#4008090B" Offset="0"/>
+                            <GradientStop Color="#CC08090B" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <TextBlock Text="Photo : Andrew Ridley / Unsplash" FontSize="13" Foreground="#8CFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,14"/>
+                <StackPanel Margin="0,230,0,0" VerticalAlignment="Top" HorizontalAlignment="Center">
+                    <TextBlock Text="telly" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="120" HorizontalAlignment="Center" LineHeight="120" LineStackingStrategy="BlockLineHeight"/>
+                    <Grid Width="280" Height="6" Margin="0,26,0,0" ClipToBounds="True">
+                        <Border CornerRadius="3" Background="#1FFFFFFF"/>
+                        <Border Width="112" CornerRadius="3" Background="{StaticResource Accent}" HorizontalAlignment="Left">
+                            <Border.RenderTransform><TranslateTransform x:Name="SplashBar"/></Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <TextBlock x:Name="SplashText" FontSize="24" Foreground="{StaticResource Soft}" HorizontalAlignment="Center" Margin="0,26,0,0"/>
+                </StackPanel>
+                <TextBlock Text="Appuyez sur une touche pour choisir une autre chaîne" FontSize="18" Foreground="#8E8E96" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,40"/>
+            </Grid>
+
+            <!-- ============ Volume: slim gauge on the right edge, no glass ============ -->
+            <Grid x:Name="VolumePanel" Visibility="Collapsed" IsHitTestVisible="False">
+                <Rectangle Width="260" HorizontalAlignment="Right">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="1,0" EndPoint="0,0">
+                            <GradientStop Color="#9908090B" Offset="0"/>
+                            <GradientStop Color="#0008090B" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,96,64,0" Width="64">
+                    <TextBlock x:Name="VolLabel" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="34" HorizontalAlignment="Center" Margin="0,0,0,18"/>
+                    <Grid Width="12" Height="220" HorizontalAlignment="Center">
+                        <Border CornerRadius="6" Background="#33FFFFFF"/>
+                        <Border x:Name="VolFill" CornerRadius="6" Background="{StaticResource Fg}" VerticalAlignment="Bottom" Height="180"/>
+                    </Grid>
+                    <Path x:Name="VolIcon" Width="40" Height="40" Margin="0,20,0,0" Stretch="Uniform" Stroke="{StaticResource Fg}" StrokeThickness="2"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="M4 9h4l5-4v14l-5-4H4z M16.5 8.5a5 5 0 0 1 0 7 M19 6a8.5 8.5 0 0 1 0 12"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Reconnexion: dimmed frozen picture, status in the bottom fade ============ -->
+            <Grid x:Name="Reconnect" Visibility="Collapsed">
+                <Rectangle x:Name="RDim" Fill="#8008090B"/>
+                <Rectangle Height="360" VerticalAlignment="Bottom">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                            <GradientStop Color="#F208090B" Offset="0"/>
+                            <GradientStop Color="#B308090B" Offset="0.6"/>
+                            <GradientStop Color="#0008090B" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <StackPanel VerticalAlignment="Bottom" Margin="56,0,56,40">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+                        <TextBlock x:Name="RNum" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" Foreground="{StaticResource Accent}" Margin="0,0,12,0"/>
+                        <TextBlock x:Name="RName" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30"/>
+                        <Border x:Name="RPill" Margin="16,0,0,0" Height="28" Padding="12,0" CornerRadius="7" Background="{StaticResource Accent}" VerticalAlignment="Center">
+                            <TextBlock x:Name="RPillText" FontSize="14" FontWeight="Bold" Foreground="#111" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="56" Height="56" Margin="0,0,26,0" VerticalAlignment="Center">
+                            <Ellipse x:Name="RRing" Stroke="#26FFFFFF" StrokeThickness="6"/>
+                            <Path x:Name="RSpinner" Stroke="{StaticResource Accent}" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M28,3 A25,25 0 0 1 53,28" RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform><RotateTransform x:Name="RSpin"/></Path.RenderTransform>
+                            </Path>
+                            <Path x:Name="ROffline" Visibility="Collapsed" Stretch="Uniform" Stroke="{StaticResource Accent}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0 M12,19.5 L12,20.5 M3 3l18 18"/>
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="RTitle" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="40"/>
+                            <TextBlock x:Name="RText" FontSize="21" Foreground="{StaticResource Soft}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="RSecondary" Style="{x:Null}" Height="60" Margin="0,0,12,0" Cursor="Hand" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="14" Background="#14FFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="24,0">
+                                            <ContentPresenter VerticalAlignment="Center" TextElement.FontSize="20" TextElement.Foreground="{StaticResource Fg}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button x:Name="RHelp" Style="{x:Null}" Height="60" Cursor="Hand" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="14" Background="{StaticResource Accent}" Padding="24,0">
+                                            <TextBlock Text="Demander de l'aide" FontSize="20" FontWeight="Bold" Foreground="#111" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Height="8" VerticalAlignment="Center">
+                            <Border CornerRadius="4" Background="#1FFFFFFF"/>
+                            <Border x:Name="RProgress" CornerRadius="4" Background="{StaticResource Accent}" HorizontalAlignment="Left" Width="0"/>
+                        </Grid>
+                        <TextBlock x:Name="RAttempt" Grid.Column="1" FontSize="17" Foreground="{StaticResource Muted}" Margin="14,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Problème: Telly itself failed (full screen, no live behind) ============ -->
+            <Grid x:Name="Problem" Visibility="Collapsed" Background="{StaticResource Bg}">
+                <TextBlock Text="telly" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="30" Margin="56,30,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                <TextBlock x:Name="PClock" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="28" Margin="0,30,56,0" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                <Border Width="760" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="50,44" CornerRadius="28" Background="#B80C0E12" BorderBrush="#24FFFFFF" BorderThickness="1">
+                    <Border.Effect><DropShadowEffect BlurRadius="100" ShadowDepth="40" Direction="270" Opacity="0.6"/></Border.Effect>
+                    <StackPanel>
+                        <TextBlock Text="Telly a eu un souci." FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="50"/>
+                        <TextBlock x:Name="PText" FontSize="24" Foreground="{StaticResource Soft}" TextWrapping="Wrap" Margin="0,22,0,0" LineHeight="34"/>
+                        <Grid Margin="0,22,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <Grid Height="8" VerticalAlignment="Center">
+                                <Border CornerRadius="4" Background="#24FFFFFF"/>
+                                <Border x:Name="PProgress" CornerRadius="4" Background="{StaticResource Accent}" HorizontalAlignment="Left" Width="0"/>
+                            </Grid>
+                            <TextBlock x:Name="PCountdown" Grid.Column="1" FontSize="18" Foreground="{StaticResource Muted}" Margin="14,0,0,0"/>
+                        </Grid>
+                        <UniformGrid Columns="2" Margin="0,22,0,0">
+                            <Button x:Name="PRestart" Style="{x:Null}" Height="70" Margin="0,0,7,0" Cursor="Hand" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="16" Background="{StaticResource Fg}" BorderBrush="{StaticResource Accent}" BorderThickness="4">
+                                            <TextBlock Text="Redémarrer maintenant" FontSize="23" FontWeight="Bold" Foreground="{StaticResource Ink}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button x:Name="PHelp" Style="{x:Null}" Height="70" Margin="7,0,0,0" Cursor="Hand" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="16" Background="{StaticResource Accent}">
+                                            <TextBlock Text="Demander de l'aide" FontSize="23" FontWeight="Bold" Foreground="#111" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </UniformGrid>
+                        <TextBlock x:Name="PCode" FontFamily="Consolas" FontSize="15" Foreground="#8E8E96" Margin="0,22,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ============ Mise à jour: toast bottom-left, never interrupts playback ============ -->
+            <!-- Zapping card: number, name and programme for 3 s, top left; the strip only opens with ▲ ▼ -->
+            <Border x:Name="Chip" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40,36,0,0" MaxWidth="760"
+                    CornerRadius="20" Background="#D90C0E12" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="26,16,30,18" IsHitTestVisible="False">
+                <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.45" Color="Black"/></Border.Effect>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="ChipNum" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="46" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBlock x:Name="ChipName" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="36" VerticalAlignment="Center" MaxWidth="560" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ChipNow" FontSize="19" Foreground="{StaticResource Soft}" Margin="2,2,0,0" MaxWidth="700" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="Toast" Visibility="Collapsed" Width="560" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="40,0,0,40"
+                    CornerRadius="22" Background="#59080A0E" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="24,22" IsHitTestVisible="False">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Width="56" Height="56" CornerRadius="16" Background="{StaticResource Accent}" VerticalAlignment="Top" Margin="0,0,18,0">
+                        <Path x:Name="ToastIcon" Width="28" Height="28" Stretch="Uniform" Stroke="#111" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M5 12.5l4.5 4.5L19 7"/>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="ToastTitle" FontSize="25" FontWeight="Bold"/>
+                        <TextBlock x:Name="ToastText" FontSize="19" Foreground="{StaticResource Soft}" TextWrapping="Wrap" Margin="0,6,0,0" LineHeight="26"/>
+                        <Grid Height="4" Margin="0,16,0,0">
+                            <Border CornerRadius="2" Background="#1FFFFFFF"/>
+                            <Border x:Name="ToastBar" CornerRadius="2" Background="{StaticResource Fg}" HorizontalAlignment="Left" Width="0"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============ Dialogs: Fermer Telly ? and Vous regardez toujours ? (glass card over a dimmed picture) ============ -->
+            <Grid x:Name="Dialog" Visibility="Collapsed">
+                <Rectangle Fill="#8C08090B"/>
+                <Border x:Name="DialogCard" Width="680" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="28" Background="#4D0C0E12" BorderBrush="#1FFFFFFF" BorderThickness="1" Padding="48,44">
+                    <StackPanel>
+                        <!-- Countdown ring (inactivity only) -->
+                        <Grid x:Name="DlgRing" Width="150" Height="150" HorizontalAlignment="Center" Margin="0,0,0,24" Visibility="Collapsed">
+                            <Ellipse Stroke="#24FFFFFF" StrokeThickness="10" Margin="11"/>
+                            <Path x:Name="DlgArc" Stroke="{StaticResource Accent}" StrokeThickness="10" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <TextBlock x:Name="DlgSecs" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="52" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock x:Name="DlgTitle" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="52" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="DlgText" FontSize="23" Foreground="{StaticResource Soft}" TextWrapping="Wrap" Margin="0,22,0,0" LineHeight="32"/>
+                        <UniformGrid x:Name="DlgButtons" Rows="1" Margin="0,28,0,0"/>
+                        <TextBlock x:Name="DlgNote" FontSize="18" Foreground="#8E8E96" Margin="0,22,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Status message, centre (reconnecting, import result…) -->
+            <Border x:Name="MessageBox" Background="#D90E0F12" CornerRadius="16" Padding="40,24" BorderBrush="{StaticResource GlassLine}" BorderThickness="1"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False">
+                <TextBlock x:Name="MessageText" FontSize="40" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="1000"/>
+            </Border>
+        </Grid>
+    </Viewbox>
+</Window>
