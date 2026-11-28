@@ -8,8 +8,8 @@ your own build of the same version.
 
 | Component | Licence | Source |
 |---|---|---|
-| LibVLC 3.0.21 (VideoLAN.LibVLC.Windows) | LGPL-2.1-or-later | <https://code.videolan.org/videolan/vlc/-/tree/3.0.x> |
-| LibVLCSharp, LibVLCSharp.WPF 3.9 | LGPL-2.1-or-later | <https://code.videolan.org/videolan/LibVLCSharp> |
+| LibVLC 3.0.24 (VideoLAN.LibVLC.Windows) | LGPL-2.1-or-later | <https://code.videolan.org/videolan/vlc/-/tree/3.0.x> |
+| LibVLCSharp, LibVLCSharp.WPF 3.10 | LGPL-2.1-or-later | <https://code.videolan.org/videolan/LibVLCSharp> |
 | libmpv (`libmpv-2.dll`, mpv commit `1eab28e7b5`), LGPL build | LGPL-2.1-or-later | mpv: <https://github.com/mpv-player/mpv/tree/1eab28e7b5> · build: <https://github.com/zhongfly/mpv-winbuild/releases/tag/2026-11-27-1eab28e7b5> |
 | FFmpeg, linked statically into that `libmpv-2.dll` | LGPL-3.0-or-later | <https://ffmpeg.org/download.html>; exact sources and build recipe: the libmpv build above |
 
