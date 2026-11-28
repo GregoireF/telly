@@ -53,6 +53,9 @@ function Use-Telly {
   'bfmtv' | Set-Content (Join-Path $data 'favorites.txt')
   '#EXTM3U' | Set-Content (Join-Path $data 'imports\abc.m3u')
   'x' | Set-Content (Join-Path $data 'logos\tf1.png'), (Join-Path $data 'WebView2\EBWebView\Cookies'), (Join-Path $data 'diagnostic.log')
+  # A fresh profile (as on some runners) has no Run key yet.
+  # (Never New-Item -Force on it: that recreates an existing key and wipes its other values.)
+  if (-not (Test-Path $runKey)) { New-Item $runKey | Out-Null }
   Set-ItemProperty $runKey -Name Telly -Value "`"$exe`""
 }
 
