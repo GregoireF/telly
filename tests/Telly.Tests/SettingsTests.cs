@@ -2,6 +2,8 @@ using System.IO;
 
 namespace Telly.Tests;
 
+// Both classes switch Prefs.RunValueName, a static: they must not run in parallel.
+[Collection("Run key")]
 public class PrefsTests : IDisposable
 {
     static string PrefsFile => Path.Combine(TestSetup.DataDir, "prefs.json");
@@ -135,6 +137,7 @@ public class JournalMaintenanceTests
     }
 }
 
+[Collection("Run key")]
 public class CleanupTests
 {
     static string Fill()
