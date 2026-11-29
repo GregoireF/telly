@@ -1,4 +1,4 @@
-# Contrôle des chaînes — 2026-11-28 14:21
+# Contrôle des chaînes — 2026-11-29 12:15
 
 84 / 91 OK · 0 source(s) sous 720p
 
@@ -90,7 +90,7 @@
 | 428 | Sony One Hits Comedie | OK | 1080p 5 Mb/s |  | 7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com |
 | 430 | True Crime by Pluto TV | OK |  |  | jmp2.uk |
 | 431 | Walker Texas Ranger | OK |  |  | jmp2.uk |
-| 550 | DBM TV | OK | 1080p 3.4 Mb/s |  | dbmtv.vedge.infomaniak.com |
+| 550 | DBM TV | OK | 1080p 3.5 Mb/s |  | dbmtv.vedge.infomaniak.com |
 | 551 | MTV CLASSICS | OK |  |  | jmp2.uk |
 | 552 | P2M TV | OK |  |  | vdo2.pro-fhi.net |
 | 553 | Trace Brazuca HD | OK | 1080p 4.1 Mb/s |  | cdn-uw2-prod.tsv2.amagi.tv |
