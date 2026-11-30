@@ -1,6 +1,6 @@
-# Contrôle des chaînes — 2026-11-29 12:15
+# Contrôle des chaînes — 2026-11-30 14:04
 
-84 / 91 OK · 0 source(s) sous 720p
+83 / 91 OK · 0 source(s) sous 720p
 
 | N° | Chaîne | État | Meilleure image | Secours | Source |
 |---|---|---|---|---|---|
@@ -62,7 +62,7 @@
 | 306 | Pluto TV French Collection | OK |  |  | jmp2.uk |
 | 307 | Pluto TV Histoire | OK |  |  | jmp2.uk |
 | 308 | Pluto TV Inside | OK |  |  | jmp2.uk |
-| 313 | Turbo | OK |  |  | jmp2.uk |
+| 313 | Turbo | HTTP 404 |  |  | jmp2.uk |
 | 314 | Voyages & Saveurs | OK |  |  | jmp2.uk |
 | 400 | Alerte a Malibu | OK |  |  | jmp2.uk |
 | 401 | Cine 666 by Pluto TV | OK |  |  | jmp2.uk |
@@ -90,7 +90,7 @@
 | 428 | Sony One Hits Comedie | OK | 1080p 5 Mb/s |  | 7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com |
 | 430 | True Crime by Pluto TV | OK |  |  | jmp2.uk |
 | 431 | Walker Texas Ranger | OK |  |  | jmp2.uk |
-| 550 | DBM TV | OK | 1080p 3.5 Mb/s |  | dbmtv.vedge.infomaniak.com |
+| 550 | DBM TV | OK | 1080p 3.6 Mb/s |  | dbmtv.vedge.infomaniak.com |
 | 551 | MTV CLASSICS | OK |  |  | jmp2.uk |
 | 552 | P2M TV | OK |  |  | vdo2.pro-fhi.net |
 | 553 | Trace Brazuca HD | OK | 1080p 4.1 Mb/s |  | cdn-uw2-prod.tsv2.amagi.tv |
