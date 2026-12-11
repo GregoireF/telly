@@ -1,6 +1,6 @@
-# Contrôle des chaînes — 2026-12-10 18:38
+# Contrôle des chaînes — 2026-12-11 19:55
 
-83 / 91 OK · 0 source(s) sous 720p
+82 / 91 OK · 0 source(s) sous 720p
 
 | N° | Chaîne | État | Meilleure image | Secours | Source |
 |---|---|---|---|---|---|
@@ -34,7 +34,7 @@
 | 44 | Scream'IN | OK | 1080p 4.7 Mb/s |  | rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv |
 | 45 | Qwest TV Jazz | OK | 1080p 6 Mb/s |  | qwestjazz-rakuten.amagi.tv |
 | 46 | Automoto | OK | 720p 5.2 Mb/s |  | r.eu.cdn-redge.media |
-| 47 | 31 | OK |  |  | tv.streambox.fr |
+| 47 | 31 | HTTP 403 |  |  | tv.streambox.fr |
 | 101 | franceinfo | OK |  |  | icecast.radiofrance.fr |
 | 102 | France Inter | OK |  |  | icecast.radiofrance.fr |
 | 103 | FIP | OK |  |  | icecast.radiofrance.fr |
