@@ -9,13 +9,12 @@ signed, and Telly refuses anything it cannot verify.
 sequenceDiagram
     participant Repo as main branch<br>src/Telly.App/channels.json
     participant WF as channels workflow<br>(environment "channels")
-    participant D as Doppler telly/ci
+    participant E as environment "channels"<br>secret CHANNELS_SIGNING_KEY
     participant B as channels branch
     participant T as Telly on a PC
     Repo->>WF: every night, or when the list changes
     WF->>WF: test every stream and its backup,<br>note the best picture
-    WF->>D: DOPPLER_TOKEN (read-only)
-    D-->>WF: CHANNELS_SIGNING_KEY (Ed25519, in memory only)
+    E-->>WF: CHANNELS_SIGNING_KEY (Ed25519, in the step's environment only)
     WF->>B: channels.json + channels.json.sig + report.md
     T->>B: at start: channels.json and .sig
     T->>T: Ed25519 signature valid with the key built in?<br>at least 20 channels? https only?
@@ -53,7 +52,7 @@ libsodium; [`build/sign-channels.cs`](../../build/sign-channels.cs) signs with t
 | Copy | Who can read it |
 |---|---|
 | `%USERPROFILE%\.telly\channels-signing-key.pem` | The maintainer's PC only |
-| Doppler `telly/ci`, `CHANNELS_SIGNING_KEY` | The nightly job, through a read-only `DOPPLER_TOKEN` that is a secret of the `channels` environment, usable from `main` only |
+| `CHANNELS_SIGNING_KEY`, a secret of the `channels` environment | The nightly job only: the environment is usable from `main` only. GregoireF/iac writes it from its SOPS files |
 | `Config.ChannelsPublicKey`, `build/channels-public-key.pem` | Everyone: it is the public half |
 
 The key exists in the job's memory for one step and is never written to disk or to the log. Replacing it is
