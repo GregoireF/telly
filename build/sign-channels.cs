@@ -6,8 +6,8 @@
 //
 //   dotnet run build/sign-channels.cs -- channels/channels.json [private-key.pem]
 //
-// The private key (PKCS#8 PEM) comes from $CHANNELS_SIGNING_KEY (the nightly workflow reads it from Doppler
-// telly/ci), else from the file given, else from %USERPROFILE%\.telly\channels-signing-key.pem.
+// The private key (PKCS#8 PEM) comes from $CHANNELS_SIGNING_KEY (the nightly workflow gets it from the
+// channels environment), else from the file given, else from %USERPROFILE%\.telly\channels-signing-key.pem.
 //
 //   dotnet run build/sign-channels.cs -- --new-key <private-key.pem>
 //

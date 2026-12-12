@@ -7,7 +7,7 @@
 #   pwsh build/check-channels.ps1 [-KeyFile <private-key.pem>]
 #
 # Requires: the .NET SDK of global.json. The private key comes from $env:CHANNELS_SIGNING_KEY (the channels workflow
-# reads it from Doppler), else from -KeyFile (default %USERPROFILE%\.telly\channels-signing-key.pem).
+# gets it from the channels environment), else from -KeyFile (default %USERPROFILE%\.telly\channels-signing-key.pem).
 param([string]$KeyFile = "$env:USERPROFILE\.telly\channels-signing-key.pem")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

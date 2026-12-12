@@ -1,9 +1,8 @@
 # Every night: test the channels, sign the list, publish it on the `channels` branch
 # (channels.json + channels.json.sig + report.md). Installed copies of Telly fetch it at start,
 # check the signature, and use it at the next start.
-# The private key is CHANNELS_SIGNING_KEY in Doppler (project telly, config ci). Only this job can
-# read it: the read-only DOPPLER_TOKEN is a secret of the `channels` environment, which only main
-# can use (both managed in GregoireF/iac, terraform/github/telly.tf).
+# The private key is CHANNELS_SIGNING_KEY, a secret of the `channels` environment, which only main
+# can use. GregoireF/iac writes it from its SOPS files (terraform/github/secrets.tf).
 name: channels
 
 on:
@@ -38,13 +37,10 @@ jobs:
       - name: test and sign
         shell: pwsh
         env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          # The key only lives in this step's environment: never written to disk or to the log.
+          CHANNELS_SIGNING_KEY: ${{ secrets.CHANNELS_SIGNING_KEY }}
         run: |
-          # The key only lives in this step's memory: never written to disk or to the log.
-          $secrets = Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:DOPPLER_TOKEN" } `
-            -Uri 'https://api.doppler.com/v3/configs/config/secrets/download?format=json'
-          $env:CHANNELS_SIGNING_KEY = $secrets.CHANNELS_SIGNING_KEY
-          if (-not $env:CHANNELS_SIGNING_KEY) { throw 'CHANNELS_SIGNING_KEY is missing in Doppler telly/ci.' }
+          if (-not $env:CHANNELS_SIGNING_KEY) { throw 'CHANNELS_SIGNING_KEY is missing from the channels environment.' }
           ./build/check-channels.ps1
       - name: report on the run page
         shell: pwsh
