@@ -20,7 +20,7 @@
 [![Channel list: signed Ed25519](https://img.shields.io/badge/channel%20list-signed%20Ed25519-2ea44f)](docs/explanation/signed-channel-list.md)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-2ea44f)](docs/adr/0005-no-telemetry.md)
 [![Commits: gitmoji + Conventional Commits](https://img.shields.io/badge/commits-gitmoji%20%2B%20conventional-FFDD67)](https://github.com/GregoireF/ship-it)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2ea44f)](LICENSE)
 
 <img alt="Telly on a PC: the Accueil with its rows of channel tiles, a channel full screen with its small number card, the bottom strip, the channel guide, then the remote-help screen where a code is typed in six big boxes" src="assets/demo/demo.gif" width="760">
 
@@ -178,4 +178,4 @@ What comes next is on the [roadmap](docs/ROADMAP.md).
 
 ## License
 
-[MIT](LICENSE). Third-party components and their licences: [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md). Channel names and logos belong to their owners; Telly only plays streams they publish for free.
+[Apache-2.0](LICENSE); v1.0.0 and earlier releases stay under MIT. Third-party components and their licences: [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md). Channel names and logos belong to their owners; Telly only plays streams they publish for free.
