@@ -1,6 +1,6 @@
-# Contrôle des chaînes — 2026-12-12 18:39
+# Contrôle des chaînes — 2026-12-13 16:52
 
-82 / 91 OK · 0 source(s) sous 720p
+81 / 91 OK · 0 source(s) sous 720p
 
 | N° | Chaîne | État | Meilleure image | Secours | Source |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@
 | 111 | Radio Classique | OK |  |  | radioclassique.ice.infomaniak.ch |
 | 112 | Nostalgie | OK |  |  | streaming.nrjaudio.fm |
 | 113 | Classic 21 | OK |  |  | radio.rtbf.be |
-| 200 | 20 Minutes TV | OK | 1080p 6 Mb/s |  | live-20minutestv.digiteka.com |
+| 200 | 20 Minutes TV | HTTP 404 |  |  | live-20minutestv.digiteka.com |
 | 201 | BFM Tech & Co | HTTP 403 |  |  | ncdn-live-bfm.pfd.sfr.net |
 | 202 | BFM2 | OK | 1080p 6.5 Mb/s |  | d1ib1gsg71oarf.cloudfront.net |
 | 254 | BFM Grand Lille | HTTP 403 |  |  | ncdn-live-bfm.pfd.sfr.net |
