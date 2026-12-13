@@ -42,4 +42,4 @@ Velopack owns this folder: never write in it.
 | Where | What |
 |---|---|
 | `%USERPROFILE%\.telly\channels-signing-key.pem` | The maintainer's private Ed25519 key (never on a viewer's PC, never committed) |
-| Doppler `telly/ci`, `CHANNELS_SIGNING_KEY` | The same key, for the nightly workflow |
+| `CHANNELS_SIGNING_KEY`, secret of the `channels` environment | The same key, for the nightly workflow (written by GregoireF/iac) |

@@ -1,6 +1,8 @@
 # 0003 · A signed channel list, tested nightly
 
-- Status: accepted, 2026-11-26; signature scheme changed to Ed25519 on 2026-11-27
+- Status: accepted, 2026-11-26; signature scheme changed to Ed25519 on 2026-11-27; on 2026-12-12 the
+  private key moved from Doppler to the `CHANNELS_SIGNING_KEY` secret of the `channels` environment, written by
+  GregoireF/iac from its SOPS files (Doppler is retired)
 - Deciders: the maintainer
 
 ## Context

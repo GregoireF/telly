@@ -12,7 +12,7 @@ public static class Config
 
     /// <summary>
     /// Public half of the key that signs channels.json (Ed25519, verified with NSec / libsodium; build/sign-channels.cs signs). The private half lives outside the
-    /// repository (%USERPROFILE%\.telly\channels-signing-key.pem) and in Doppler (telly/ci, CHANNELS_SIGNING_KEY), read by the nightly workflow only.
+    /// repository (%USERPROFILE%\.telly\channels-signing-key.pem) and in the CHANNELS_SIGNING_KEY secret of the channels environment, read by the nightly workflow only.
     /// </summary>
     public const string ChannelsPublicKey = """
         -----BEGIN PUBLIC KEY-----
