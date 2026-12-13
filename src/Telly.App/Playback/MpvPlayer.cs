@@ -10,7 +10,7 @@ namespace Telly;
 
 /// <summary>
 /// Playback with libmpv, for France Télévisions and Dailymotion (<see cref="EnginePolicy"/>). It must be the
-/// LGPL build of libmpv (zhongfly/mpv-winbuild « mpv-dev-lgpl »), so Telly stays MIT. The 100 MB DLL is not in the
+/// LGPL build of libmpv (zhongfly/mpv-winbuild « mpv-dev-lgpl »), so Telly stays Apache-2.0. The 100 MB DLL is not in the
 /// repository: it is loaded from <c>TELLY_LIBMPV</c>, else from next to Telly.exe. The picture is drawn in a native
 /// child window, like LibVLC's, under the overlay windows.
 /// </summary>

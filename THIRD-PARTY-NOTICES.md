@@ -1,6 +1,6 @@
 # Third-party notices
 
-Telly is MIT-licensed ([LICENSE](LICENSE)). It ships, unmodified, the components below, each under its own licence.
+Telly is licensed under Apache-2.0 ([LICENSE](LICENSE)). It ships, unmodified, the components below, each under its own licence.
 The two playback engines are LGPL libraries shipped as separate DLLs next to `Telly.exe`: you may replace them with
 your own build of the same version.
 

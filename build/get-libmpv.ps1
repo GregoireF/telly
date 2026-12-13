@@ -1,7 +1,7 @@
 # Downloads the LGPL build of libmpv that Telly plays France Télévisions and Dailymotion with
 # (docs/adr/0011-playback-engine.md) into lib/libmpv/libmpv-2.dll, which git ignores and the build copies next to
 # Telly.exe. The release and its SHA-256 are pinned here: changing them is a reviewed change. The LGPL build matters:
-# Telly is MIT, so it may ship libmpv as a separate, replaceable DLL, never a GPL build.
+# Telly is Apache-2.0, so it may ship libmpv as a separate, replaceable DLL, never a GPL build.
 #
 # Usage:
 #   pwsh build/get-libmpv.ps1 [-Force]
