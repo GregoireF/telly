@@ -115,6 +115,11 @@ jobs:
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          dotnet vpk upload github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir releases --publish --releaseName "Telly $env:VERSION" --tag $env:TAG
+          # Releases are immutable once published: Velopack leaves a draft, the checksums join it,
+          # and only then is it published.
+          dotnet vpk upload github --repoUrl $env:REPO_URL --token $env:GH_TOKEN --outputDir releases --releaseName "Telly $env:VERSION" --tag $env:TAG
           if ($LASTEXITCODE) { throw 'vpk upload failed' }
           gh release upload $env:TAG releases/SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE) { throw 'checksums upload failed' }
+          gh release edit $env:TAG --draft=false
+          if ($LASTEXITCODE) { throw 'publish failed' }
