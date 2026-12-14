@@ -38,6 +38,7 @@ jobs:
       - name: install ship
         env:
           SHIP_VERSION: 0.2.0 # pin: ship
+          GH_TOKEN: ${{ github.token }} # gh attestation verify
         run: bash .github/scripts/install-ship.sh
       - name: label and assign the author
         env:
