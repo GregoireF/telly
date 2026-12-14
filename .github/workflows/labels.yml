@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - name: install ship
         env:
-          SHIP_VERSION: 0.1.2 # pin: ship
+          SHIP_VERSION: 0.2.0 # pin: ship
         run: bash .github/scripts/install-ship.sh
       - name: sync
         env:
