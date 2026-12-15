@@ -1,6 +1,6 @@
-# Contrôle des chaînes — 2026-12-14 19:46
+# Contrôle des chaînes — 2026-12-15 23:32
 
-81 / 91 OK · 0 source(s) sous 720p
+82 / 91 OK · 0 source(s) sous 720p
 
 | N° | Chaîne | État | Meilleure image | Secours | Source |
 |---|---|---|---|---|---|
@@ -34,7 +34,7 @@
 | 44 | Scream'IN | OK | 1080p 4.7 Mb/s |  | rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv |
 | 45 | Qwest TV Jazz | OK | 1080p 6 Mb/s |  | qwestjazz-rakuten.amagi.tv |
 | 46 | Automoto | OK | 720p 5.2 Mb/s |  | r.eu.cdn-redge.media |
-| 47 | 31 | HTTP 403 |  |  | tv.streambox.fr |
+| 47 | 31 | OK |  |  | tv.streambox.fr |
 | 101 | franceinfo | OK |  |  | icecast.radiofrance.fr |
 | 102 | France Inter | OK |  |  | icecast.radiofrance.fr |
 | 103 | FIP | OK |  |  | icecast.radiofrance.fr |
@@ -48,7 +48,7 @@
 | 111 | Radio Classique | OK |  |  | radioclassique.ice.infomaniak.ch |
 | 112 | Nostalgie | OK |  |  | streaming.nrjaudio.fm |
 | 113 | Classic 21 | OK |  |  | radio.rtbf.be |
-| 200 | 20 Minutes TV | HTTP 404 |  |  | live-20minutestv.digiteka.com |
+| 200 | 20 Minutes TV | ERR |  |  | live-20minutestv.digiteka.com |
 | 201 | BFM Tech & Co | HTTP 403 |  |  | ncdn-live-bfm.pfd.sfr.net |
 | 202 | BFM2 | OK | 1080p 6.5 Mb/s |  | d1ib1gsg71oarf.cloudfront.net |
 | 254 | BFM Grand Lille | HTTP 403 |  |  | ncdn-live-bfm.pfd.sfr.net |
@@ -90,7 +90,7 @@
 | 428 | Sony One Hits Comedie | OK | 1080p 5 Mb/s |  | 7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com |
 | 430 | True Crime by Pluto TV | OK |  |  | jmp2.uk |
 | 431 | Walker Texas Ranger | OK |  |  | jmp2.uk |
-| 550 | DBM TV | OK | 1080p 3.4 Mb/s |  | dbmtv.vedge.infomaniak.com |
+| 550 | DBM TV | OK | 1080p 3.6 Mb/s |  | dbmtv.vedge.infomaniak.com |
 | 551 | MTV CLASSICS | OK |  |  | jmp2.uk |
 | 552 | P2M TV | OK |  |  | vdo2.pro-fhi.net |
 | 553 | Trace Brazuca HD | OK | 1080p 4.1 Mb/s |  | cdn-uw2-prod.tsv2.amagi.tv |
