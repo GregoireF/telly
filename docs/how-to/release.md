@@ -19,6 +19,7 @@ flowchart LR
 
 1. Make sure `main` is green (the `ci passed` check) and the version in
    [`Telly.App.csproj`](../../src/Telly.App/Telly.App.csproj) is the one you want to publish (`<Version>`).
+   In [`CHANGELOG.md`](../../CHANGELOG.md), the `[Unreleased]` entries move under the new version and its date.
 2. Tag it and push the tag:
 
    ```powershell
