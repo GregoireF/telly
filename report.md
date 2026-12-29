@@ -1,6 +1,6 @@
-# Contrôle des chaînes — 2026-12-28 11:59
+# Contrôle des chaînes — 2026-12-29 11:23
 
-82 / 91 OK · 0 source(s) sous 720p
+54 / 91 OK · 0 source(s) sous 720p
 
 | N° | Chaîne | État | Meilleure image | Secours | Source |
 |---|---|---|---|---|---|
@@ -58,40 +58,40 @@
 | 302 | Pluto TV Aventure | OK |  |  | jmp2.uk |
 | 303 | Pluto TV Comedie | OK |  |  | jmp2.uk |
 | 304 | Pluto TV Comedies Cultes | OK |  |  | jmp2.uk |
-| 305 | Pluto TV Cuisine | OK |  |  | jmp2.uk |
-| 306 | Pluto TV French Collection | OK |  |  | jmp2.uk |
-| 307 | Pluto TV Histoire | OK |  |  | jmp2.uk |
-| 308 | Pluto TV Inside | OK |  |  | jmp2.uk |
-| 313 | Turbo | HTTP 404 |  |  | jmp2.uk |
-| 314 | Voyages & Saveurs | OK |  |  | jmp2.uk |
-| 400 | Alerte a Malibu | OK |  |  | jmp2.uk |
-| 401 | Cine 666 by Pluto TV | OK |  |  | jmp2.uk |
-| 402 | Cine Action by Pluto TV | OK |  |  | jmp2.uk |
-| 403 | Cine by Pluto TV | OK |  |  | jmp2.uk |
-| 404 | Cine Catastrophe by Pluto TV | OK |  |  | jmp2.uk |
-| 405 | Cine d'Asie by Pluto TV | OK |  |  | jmp2.uk |
-| 406 | Cine Horreur by Pluto TV | OK |  |  | jmp2.uk |
-| 407 | Cine Retro by Pluto TV | OK |  |  | jmp2.uk |
-| 408 | Cine Romance by Pluto TV | OK |  |  | jmp2.uk |
-| 409 | Cine Sci-Fi by Pluto TV | OK |  |  | jmp2.uk |
-| 410 | Cine Thrillers by Pluto TV | OK |  |  | jmp2.uk |
-| 411 | Cine Western by Pluto TV | OK |  |  | jmp2.uk |
-| 413 | Investigation by Pluto TV | OK |  |  | jmp2.uk |
-| 417 | Les Nouveaux Detectives | OK |  |  | jmp2.uk |
-| 418 | Louis La Brocante | OK |  |  | jmp2.uk |
-| 419 | Pluto TV 90's Classics | OK |  |  | jmp2.uk |
-| 420 | Pluto TV Brigade Criminelle | OK |  |  | jmp2.uk |
-| 422 | Pluto TV Polar | OK |  |  | jmp2.uk |
-| 423 | Pluto TV Series Fantastiques | OK |  |  | jmp2.uk |
-| 424 | Series by Pluto TV | OK |  |  | jmp2.uk |
+| 305 | Pluto TV Cuisine | HTTP 429 |  |  | jmp2.uk |
+| 306 | Pluto TV French Collection | HTTP 429 |  |  | jmp2.uk |
+| 307 | Pluto TV Histoire | HTTP 429 |  |  | jmp2.uk |
+| 308 | Pluto TV Inside | HTTP 429 |  |  | jmp2.uk |
+| 313 | Turbo | HTTP 429 |  |  | jmp2.uk |
+| 314 | Voyages & Saveurs | HTTP 429 |  |  | jmp2.uk |
+| 400 | Alerte a Malibu | HTTP 429 |  |  | jmp2.uk |
+| 401 | Cine 666 by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 402 | Cine Action by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 403 | Cine by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 404 | Cine Catastrophe by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 405 | Cine d'Asie by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 406 | Cine Horreur by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 407 | Cine Retro by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 408 | Cine Romance by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 409 | Cine Sci-Fi by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 410 | Cine Thrillers by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 411 | Cine Western by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 413 | Investigation by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 417 | Les Nouveaux Detectives | HTTP 429 |  |  | jmp2.uk |
+| 418 | Louis La Brocante | HTTP 429 |  |  | jmp2.uk |
+| 419 | Pluto TV 90's Classics | HTTP 429 |  |  | jmp2.uk |
+| 420 | Pluto TV Brigade Criminelle | HTTP 429 |  |  | jmp2.uk |
+| 422 | Pluto TV Polar | HTTP 429 |  |  | jmp2.uk |
+| 423 | Pluto TV Series Fantastiques | HTTP 429 |  |  | jmp2.uk |
+| 424 | Series by Pluto TV | HTTP 429 |  |  | jmp2.uk |
 | 425 | Sony One Blacklist | OK | 1080p 5 Mb/s |  | 06cb85ad6ccb4a6b97f561e62d16ad3f.mediatailor.us-west-2.amazonaws.com |
 | 426 | Sony One Favoris | OK | 1080p 5 Mb/s |  | 49d735318d6b4c30a24a7997ea594e1b.mediatailor.us-west-2.amazonaws.com |
 | 427 | Sony One Hits Action | OK | 1080p 5 Mb/s |  | 5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com |
 | 428 | Sony One Hits Comedie | OK | 1080p 5 Mb/s |  | 7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com |
-| 430 | True Crime by Pluto TV | OK |  |  | jmp2.uk |
-| 431 | Walker Texas Ranger | OK |  |  | jmp2.uk |
-| 550 | DBM TV | OK | 1080p 3.3 Mb/s |  | dbmtv.vedge.infomaniak.com |
-| 551 | MTV CLASSICS | OK |  |  | jmp2.uk |
+| 430 | True Crime by Pluto TV | HTTP 429 |  |  | jmp2.uk |
+| 431 | Walker Texas Ranger | HTTP 429 |  |  | jmp2.uk |
+| 550 | DBM TV | OK | 1080p 3.5 Mb/s |  | dbmtv.vedge.infomaniak.com |
+| 551 | MTV CLASSICS | HTTP 429 |  |  | jmp2.uk |
 | 552 | P2M TV | OK |  |  | vdo2.pro-fhi.net |
 | 553 | Trace Brazuca HD | OK | 1080p 4.1 Mb/s |  | cdn-uw2-prod.tsv2.amagi.tv |
 | 554 | Trace Urban | OK | 1080p 5.3 Mb/s |  | lightning-traceurban-samsungau.amagi.tv |
